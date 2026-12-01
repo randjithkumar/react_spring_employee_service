@@ -8,8 +8,10 @@
 ## Keycloak Authentication and Authorisation Management
 
 ## Running Docker before running Spring Boot
-``` docker compose up -d
+```
+    docker compose up -d
     ocker compose -f docker-compose.keycloak.yml up -d
     docker ps
+    docker start employee-keycloak
     mvn clean spring-boot:run
 ```
