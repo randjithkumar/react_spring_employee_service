@@ -2,6 +2,7 @@
 package com.example.employee.controller;
 
 import com.example.employee.dto.EmployeeRequest;
+import com.example.employee.dto.PageResponse;
 import com.example.employee.entity.Employee;
 import com.example.employee.service.EmployeeService;
 
@@ -66,4 +67,35 @@ public class EmployeeController {
 
         return ResponseEntity.noContent().build();
     }
+
+
+    @GetMapping("/page")
+    public PageResponse<Employee> getEmployeePage(
+
+            @RequestParam(defaultValue = "0")
+            int page,
+
+            @RequestParam(defaultValue = "10")
+            int size,
+
+            @RequestParam(defaultValue = "")
+            String search,
+
+            @RequestParam(defaultValue = "name")
+            String sortBy,
+
+            @RequestParam(defaultValue = "asc")
+            String direction
+
+    ) {
+
+        return service.getEmployeePage(
+                page,
+                size,
+                search,
+                sortBy,
+                direction
+        );
+    }
+
 }

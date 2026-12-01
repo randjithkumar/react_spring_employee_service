@@ -2,9 +2,13 @@
 package com.example.employee.service;
 
 import com.example.employee.dto.EmployeeRequest;
+import com.example.employee.dto.PageResponse;
 import com.example.employee.entity.Employee;
 import com.example.employee.repository.EmployeeRepository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -13,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -93,6 +98,85 @@ public class EmployeeService {
 
         repository.delete(employee);
     }
+
+
+    @Transactional(readOnly = true)
+    public PageResponse<Employee> getEmployeePage(
+            int page,
+            int size,
+            String search,
+            String sortBy,
+            String direction
+    ) {
+
+        if (page < 0 || size < 1 || size > 100) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid pagination parameters"
+            );
+        }
+
+        Set<String> allowedSortFields = Set.of(
+                "name",
+                "email",
+                "department",
+                "id"
+        );
+
+        if (!allowedSortFields.contains(sortBy)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid sort field"
+            );
+        }
+
+        if (!"asc".equalsIgnoreCase(direction)
+                && !"desc".equalsIgnoreCase(direction)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid sort direction"
+            );
+        }
+
+        Sort.Direction sortDirection =
+                Sort.Direction.fromString(direction);
+
+        Sort sort = Sort.by(sortDirection, sortBy);
+
+        if (!"id".equals(sortBy)) {
+            sort = sort.and(Sort.by("id"));
+        }
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                sort
+        );
+
+        String keyword = search == null
+                ? ""
+                : search.strip();
+
+        Page<Employee> result;
+
+        if (keyword.isEmpty()) {
+
+            result = repository.findAll(
+                    pageable
+            );
+
+        } else {
+
+            result = repository.searchEmployees(
+                    keyword,
+                    pageable
+            );
+        }
+
+        return PageResponse.from(result);
+    }
+
 
     private String normalizeEmail(String email) {
 
