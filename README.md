@@ -1,7 +1,8 @@
 # Employee Service
-Microservice to interact with the employee-crud reactjs app.
-Runs with Spring Boot 4.2.0 using JDK 21.
+### Microservice to interact with the employee-crud reactjs app.
+### Runs with Spring Boot 4.2.0 using JDK 21.
 =======
+
 ## Covered in Lesson 10, 11
 
 ## Keycloak Authentication and Authorisation Management
