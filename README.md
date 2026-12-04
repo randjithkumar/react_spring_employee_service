@@ -46,4 +46,29 @@ SELECT
 FROM generate_series(1, 1000) AS n
 WHERE (SELECT COUNT(*) FROM employees) < 10
 ON CONFLICT (email) DO NOTHING;
-``` 
+```
+
+## Docker Troubleshooting Commands
+
+```
+    docker compose ps
+    
+    docker compose logs --tail=100
+    
+    docker compose logs -f keycloak
+    
+    docker compose logs -f employee-service
+    
+    docker compose logs -f employee-web
+    
+    docker stats
+    
+    docker image ls
+    
+    docker volume ls
+    
+    docker network ls
+    
+    docker system df
+
+```
